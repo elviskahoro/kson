@@ -79,7 +79,7 @@ sealed class EmbedDelim(val char: Char) {
     fun escapeEmbedContent(content: String): String {
         // Each match is one delimiter char that is followed (past any backslashes) by another;
         // add a backslash right after it
-        return content.replace(needsEscapesPattern, "$delimCharForRegex\\\\")
+        return content.replace(needsEscapesPattern) { "${it.value}\\" }
     }
 
     /**
@@ -89,10 +89,10 @@ sealed class EmbedDelim(val char: Char) {
     fun unescapeEmbedContent(content: String): String {
         /**
          * Note: we rely on the structure of [hasEscapesPattern] here, in particular how it
-         *   groups in $1 the slashes which must be maintained between escaped delim chars we find,
-         *   and groups into $2 the slashes which must be maintained at the end
+         *   groups in group 1 the slashes which must be maintained between an escaped delim char
+         *   and the delim char that follows it
          */
-        return content.replace(hasEscapesPattern, "$delimCharForRegex\$1")
+        return content.replace(hasEscapesPattern) { "$char${it.groupValues[1]}" }
     }
 
     /**

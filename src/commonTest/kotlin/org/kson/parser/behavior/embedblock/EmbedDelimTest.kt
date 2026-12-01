@@ -66,27 +66,32 @@ class EmbedDelimTest {
 
     @Test
     fun testEscapedRunsNeverContainAdjacentDelims() {
-        for (n in 1..8) {
-            val run = "%".repeat(n)
-            val escaped = EmbedDelim.Percent.escapeEmbedContent(run)
-            assertFalse(escaped.contains("%%"), "escaped run of $n must not contain a close delim: $escaped")
-            assertEquals(run, EmbedDelim.Percent.unescapeEmbedContent(escaped))
+        for (delim in listOf(EmbedDelim.Percent, EmbedDelim.Dollar)) {
+            for (n in 1..8) {
+                val run = delim.char.toString().repeat(n)
+                val escaped = delim.escapeEmbedContent(run)
+                assertFalse(escaped.contains(delim.closeDelimiter), "escaped run of $n must not contain a close delim: $escaped")
+                assertEquals(run, delim.unescapeEmbedContent(escaped))
+            }
         }
     }
 
     @Test
     fun testEscapeRoundTripsRunsWithBackslashes() {
-        val alphabet = listOf("%", "\\", "a")
-        // every string over a small alphabet, up to length 7
-        var strings = listOf("")
-        repeat(7) {
-            strings = strings + strings.flatMap { s -> alphabet.map { s + it } }
-            strings = strings.distinct()
-        }
-        for (s in strings) {
-            val escaped = EmbedDelim.Percent.escapeEmbedContent(s)
-            assertFalse(escaped.contains("%%"), "escaped form of '$s' must not contain a close delim: $escaped")
-            assertEquals(s, EmbedDelim.Percent.unescapeEmbedContent(escaped), "round trip of '$s'")
+        for (delim in listOf(EmbedDelim.Percent, EmbedDelim.Dollar)) {
+            val alphabet = listOf(delim.char.toString(), "\\", "a")
+            // every string over a small alphabet, up to length 7: each level extends the previous one
+            var level = listOf("")
+            val strings = mutableListOf("")
+            repeat(7) {
+                level = level.flatMap { s -> alphabet.map { s + it } }
+                strings += level
+            }
+            for (s in strings) {
+                val escaped = delim.escapeEmbedContent(s)
+                assertFalse(escaped.contains(delim.closeDelimiter), "escaped form of '$s' must not contain a close delim: $escaped")
+                assertEquals(s, delim.unescapeEmbedContent(escaped), "round trip of '$s'")
+            }
         }
     }
 }
