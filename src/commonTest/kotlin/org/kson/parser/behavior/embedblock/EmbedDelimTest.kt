@@ -94,4 +94,10 @@ class EmbedDelimTest {
             }
         }
     }
+
+    @Test
+    fun testFindEscapePositionsInRuns() {
+        assertEquals(listOf(1, 3), EmbedDelim.Percent.findEscapePositions("""%\%\%""").toList())
+        assertEquals(listOf(1, 3), EmbedDelim.Dollar.findEscapePositions("""$\$\$""").toList())
+    }
 }

@@ -178,6 +178,49 @@ class KsonCoreTestEmbedBlock : KsonCoreTest {
     }
 
     @Test
+    fun testEmbedBlockWithRunsOfDelimiters() {
+        assertParsesTo(
+            """
+            %
+            a %\%\% b
+            %%
+            """.trimIndent(),
+            """
+            $
+            a %%% b
+            $$
+            """.trimIndent(),
+            """
+            |
+              a %%% b
+            """.trimIndent(),
+            """
+            "a %%% b"
+            """.trimIndent()
+        )
+
+        assertParsesTo(
+            """
+            $
+            a $\$\$\$ b
+            $$
+            """.trimIndent(),
+            """
+            %
+            a $$$$ b
+            %%
+            """.trimIndent(),
+            """
+            |
+              a $$$$ b
+            """.trimIndent(),
+            """
+            "a $$$$ b"
+            """.trimIndent()
+        )
+    }
+
+    @Test
     fun testEmbedBlockWithAlternativeDelimiterAndEscapes() {
         assertParsesTo(
             """

@@ -23,7 +23,7 @@ sealed class EmbedDelim(val char: Char) {
     /** The full close delimiter string (either "%%" or "$$") */
     val closeDelimiter: String = "$char$char"
 
-    private val delimCharForRegex = Regex.escapeReplacement("$char")
+    private val delimCharForRegex = Regex.escape("$char")
 
     /**
      * This regex matches each delimiter char that needs an escape for including in a [closeDelimiter] delimited
@@ -109,8 +109,8 @@ sealed class EmbedDelim(val char: Char) {
     fun findEscapePositions(content: String): Sequence<Int> {
         return hasEscapesPattern.findAll(content)
             .map { matchResult ->
-                // The pattern matches: delimChar + backslash(es) + delimChar
-                // The first backslash (right after the first delimChar) is the escape backslash
+                // The pattern matches: delimChar + backslash(es), with the next delimChar as a lookahead
+                // The first backslash (right after the delimChar) is the escape backslash
                 // that gets removed during unescaping
                 matchResult.range.first + 1
             }
